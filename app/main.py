@@ -1,5 +1,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
+import shutil
+
+# To persist on Vercel temporarily, copy finance.db to /tmp if running on Vercel
+if os.environ.get("VERCEL") == "1":
+    if os.path.exists("finance.db") and not os.path.exists("/tmp/finance.db"):
+        try:
+            shutil.copyfile("finance.db", "/tmp/finance.db")
+        except Exception as e:
+            print(f"Failed to copy DB: {e}")
+
 from .database import engine, Base
 from .routers import auth, records, summary
 
